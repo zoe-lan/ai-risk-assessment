@@ -150,10 +150,4 @@ docs/                    assessment record, case study and images
 - MAS, *Guidelines on Artificial Intelligence Risk Management* (7 October 2026): [media release](https://www.mas.gov.sg/news/media-releases/2026/mas-sets-out-supervisory-expectations-on-responsible-ai-adoption-by-financial-institutions)
 - IMDA, *Model AI Governance Framework for Agentic AI*, v1.5 (20 May 2026): [factsheet](https://www.imda.gov.sg/resources/press-releases-factsheets-and-speeches/factsheets/2026/updated-model-ai-governance-framework-for-agentic-ai)
 
-## License
-
-Code: MIT, see [LICENSE](LICENSE). The MAS and IMDA documents are not included; follow the links above. Independent case study; not legal or regulatory advice.
-
----
-
 **Zoe (Xiaojin) Lan** · [LinkedIn](https://www.linkedin.com/in/lanzoe/) · [GitHub](https://github.com/zoe-lan)
