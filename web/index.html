@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI use case risk assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* Shared tokens: white ground, black ink, signal red accent; tier colours for Low, Medium and High. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5e5e5e,#a6a6a6);--rule:light-dark(#d6d6d6,#333);--panel:light-dark(#f4f4f4,#181818);--red:#e4002b;--low:light-dark(#d8f1dc,#163d1d);--med:light-dark(#fdedc2,#4a3a0f);--high:light-dark(#f8d2d5,#4f171c);--lowd:#0aac23;--medd:#fbb315;--highd:#dc3c3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;border-top:8px solid var(--ink)}
+h1,h2,h3{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.2vw,46px)}h2{font-size:clamp(22px,2.6vw,30px)}h3{font-size:18px}
+.band{padding:clamp(22px,3.2vw,44px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit}button,select,input,textarea{font:inherit;color:inherit}
+:is(a,button,input,select,textarea,summary,.pt):focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--bg);font-weight:700;cursor:pointer;border-radius:0;text-decoration:none}.btn.pri{background:var(--ink);color:var(--bg)}
+.mute{color:var(--mute)}.small{font-size:14px}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hd{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+.lede{margin:.45em 0 0;max-width:60ch}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.tag{display:inline-block;margin-top:10px;font-size:13px;color:var(--mute);border:1px solid var(--rule);padding:2px 8px}
+</style>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+  <div class="hd">
+    <div>
+      <h1>AI Use Case Risk Assessment</h1>
+      <p class="lede">Risk tiering and control mapping aligned to the MAS Guidelines on AI Risk Management (October 2026).</p>
+      <span class="tag">Illustrative data: FundCo (fictional)</span>
+    </div>
+    <nav class="acts" aria-label="Views"><a class="btn" href="#portfolio">Portfolio</a><a class="btn pri" href="#case-new">New assessment</a></nav>
+  </div>
+</div></header>
+
+<style>
+.finding{margin-top:30px}
+.findsub{margin:.5em 0 0;max-width:70ch;color:var(--mute)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));border-top:2px solid var(--ink);margin-top:22px}
+.figs div{padding:12px 16px 4px 0}.figs b{display:block;font-stretch:112%;font-weight:800;font-size:clamp(30px,3.6vw,42px);line-height:1;font-variant-numeric:tabular-nums}.figs span{font-size:14px;color:var(--mute)}
+.pfgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;margin-top:28px;align-items:start}
+@media(max-width:900px){.pfgrid{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:440px}.fig.mini{min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{fill:var(--ink);font-size:14px;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.c-low{fill:var(--low)}.c-med{fill:var(--med)}.c-high{fill:var(--high)}
+svg .ct,svg .ax{fill:var(--mute);font-size:13px}svg .axt{font-size:14px;font-weight:600}
+.pt{cursor:pointer}.pt .hit{fill:transparent}.pt .dot{fill:var(--ink);stroke:var(--bg);stroke-width:2.5}.pt.dim .dot{fill:var(--mute);opacity:.6}.pt.on .dot{fill:var(--red)}.pt .pl{font-weight:700;font-size:13px}
+.tip{position:absolute;z-index:3;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;font-size:13px;line-height:1.4;max-width:240px}
+.cap{font-size:14px;color:var(--mute);margin:8px 0 0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inv a{font-weight:700;text-decoration:none}.inv a:hover{text-decoration:underline}.inv .sub{display:block;font-size:13px;color:var(--mute)}
+.chip,.dc{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:14px;font-weight:600}
+.chip i{width:12px;height:12px}.t-low i,.t-low .sw{background:var(--lowd)}.t-med i,.t-med .sw{background:var(--medd)}.t-high i,.t-high .sw{background:var(--highd)}.t-na i{background:var(--rule)}
+.dc b{width:20px;height:20px;display:inline-grid;place-items:center;color:#fff;font-size:12px;flex:none}.dc.ok b{background:var(--lowd)}.dc.warn b{background:var(--medd);color:#111}.dc.bad b{background:var(--highd)}.dc.na b{background:var(--rule);color:var(--ink)}
+.ed{font-size:12px;color:var(--red);font-weight:700;margin-left:6px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;flex:none}}
+</style>
+<main id="pf" class="band" style="padding-top:8px"><div class="wrap">
+  <h2 class="finding" id="finding">Portfolio overview</h2>
+  <p class="findsub" id="findsub"></p>
+  <div class="figs" id="figs"></div>
+  <div class="pfgrid">
+    <div>
+      <h3>Risk heat map</h3>
+      <div class="fig" id="pfig"><svg role="img" aria-label="Use cases by impact and likelihood"></svg></div>
+      <p class="cap">Inherent risk tier by use case. Select a point to open it.</p>
+    </div>
+    <div>
+      <h3>AI inventory</h3>
+      <div class="scroll"><table class="inv stack" id="inv"><thead><tr><th>ID</th><th>Use case</th><th>Tier</th><th>Readiness</th><th class="num">Controls met</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+</div></main>
+
+<style>
+.back{display:inline-block;margin-bottom:14px;font-weight:600}
+.chead{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:flex-start}
+.desc{margin:.45em 0 0;max-width:72ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:0;margin-top:16px;border-top:1px solid var(--rule);max-width:900px}
+.facts div{padding:8px 16px 8px 0}.facts dt{font-size:13px;color:var(--mute)}.facts dd{margin:0;font-weight:600}
+.concl{margin-top:16px;padding:12px 14px;background:var(--panel);max-width:900px}.concl b{margin-right:6px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin-top:14px;max-width:900px}
+.fields label{font-size:14px;font-weight:600}
+input[type=text],textarea,select{width:100%;font-size:16px;padding:8px 10px;border:1px solid var(--mute);background:var(--bg);border-radius:0}
+textarea{resize:vertical;min-height:40px;field-sizing:content}select{min-height:44px}
+.cgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;margin-top:30px;align-items:start}
+.side{position:sticky;top:16px;display:grid;gap:14px;max-height:calc(100vh - 32px);overflow-y:auto}
+@media(max-width:900px){.cgrid{grid-template-columns:minmax(0,1fr);gap:28px}.side{position:static;order:-1;max-height:none;overflow:visible}}
+.sbar{display:none}
+@media(max-width:900px){.sbar{display:flex;position:sticky;top:0;z-index:5;justify-content:space-between;gap:12px;background:var(--bg);border-bottom:2px solid var(--ink);padding:10px max(5vw,16px);margin:0 calc(-1 * max(5vw,16px))}}
+.sec{margin:34px 0 0;padding-top:12px;border-top:2px solid var(--ink)}.sec:first-child{margin-top:0}
+.dim{margin-top:22px}.dimh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.dimh p{margin:0;font-size:14px;color:var(--mute)}
+.q{border-top:1px solid var(--rule);padding:14px 0}
+.qh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.ql{margin:0;font-weight:700}.ref{font-size:12px;color:var(--mute);border:1px solid var(--rule);padding:0 6px;white-space:nowrap}
+.help{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.opts.p{display:flex;flex-wrap:wrap}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+.oc{position:relative;display:flex;flex-direction:column;gap:2px;padding:9px 12px;border:1px solid var(--rule);cursor:pointer;min-height:44px}
+.opts.p .oc{justify-content:center}
+.oc input{position:absolute;opacity:0;width:1px;height:1px}
+.oc:hover{border-color:var(--mute)}
+.oc:has(input:checked){border-color:var(--ink);background:var(--panel);box-shadow:inset 0 0 0 1px var(--ink)}
+.oc:has(input:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.oc .lv{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mute)}
+.oc .lv i{width:8px;height:8px}.lv1 i{background:var(--lowd)}.lv2 i{background:var(--medd)}.lv3 i{background:var(--highd)}
+.oc .tx{font-size:15px;line-height:1.35}
+.rat{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;margin-top:8px}
+.rat span{font-size:13px;color:var(--mute);padding-top:10px}
+.derived{margin:6px 0 0;font-size:15px}
+.tierbox{display:flex;gap:14px;align-items:center;padding:14px 16px;border:2px solid var(--ink)}
+.tierbox .sw{width:40px;height:40px;flex:none}.tierbox small{display:block;font-size:13px;color:var(--mute)}
+.tierbox strong{font-stretch:112%;font-weight:800;font-size:38px;line-height:1}
+.dims th,.dims td{padding:7px 6px}.seg{display:inline-flex;gap:3px}.seg i{width:20px;height:10px;background:var(--rule)}.seg i.f{background:var(--ink)}
+.dec{border:2px solid var(--rule);padding:12px 14px}.dec.ok{border-color:var(--lowd)}.dec.warn{border-color:var(--medd)}.dec.bad{border-color:var(--highd)}
+.dec small{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}.dec .dc{font-size:17px}.dec p{margin:6px 0 0;font-size:14px}
+.kv{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-top:8px}.kv b{font-variant-numeric:tabular-nums}
+.flags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.flags small{font-size:13px;color:var(--mute);margin-right:4px}.flag{font-size:13px;padding:2px 8px;border:1px solid var(--mute)}
+.drv h3{font-size:15px}.drv ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.blk{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#fff;background:var(--red);padding:1px 6px}
+.ctl .req{display:block;font-size:14px;color:var(--mute)}.ctl .rf{display:block;font-size:12px;color:var(--mute)}
+.ctl td:nth-child(3){width:140px}.ctl td:nth-child(4){width:30%}
+@media(max-width:600px){.ctl td:nth-child(3),.ctl td:nth-child(4){width:auto}.ctl td{display:block}.ctl td::before{display:block;margin-bottom:2px}}
+.ctlsum{display:flex;flex-wrap:wrap;gap:4px 24px;margin:10px 0 0;font-size:15px}.ctlsum b{font-variant-numeric:tabular-nums}
+.report{margin-top:14px;border:1px solid var(--rule);padding:clamp(16px,2.4vw,28px);max-width:960px}
+.report h3{font-size:22px}.report h4{font-stretch:112%;font-weight:800;font-size:16px;margin:22px 0 6px}.report p{margin:8px 0 0;font-size:15px}
+.report ul{margin:8px 0 0;padding-left:20px;font-size:15px}.report table{font-size:14px;margin-top:6px}.report th,.report td{padding:6px 8px}
+.report hr{border:0;border-top:1px solid var(--rule);margin:22px 0 0}.report .foot{font-size:13px;color:var(--mute)}
+@media print{header nav,.back,.btn,.sbar,#pf,footer details{display:none!important}.cgrid{display:block}.side{position:static;max-height:none}}
+</style>
+<section id="case" class="band" hidden style="padding-top:12px"><div class="wrap">
+  <div class="sbar" id="sbar"></div>
+  <a class="back" href="#portfolio">&larr; Portfolio</a>
+  <div class="chead">
+    <div id="chead"></div>
+    <div class="acts"><button class="btn" id="reset" type="button">Reset to example</button></div>
+  </div>
+  <div class="cgrid">
+    <div id="qs"></div>
+    <aside class="side" id="side" aria-live="polite"></aside>
+  </div>
+  <section class="sec" style="margin-top:44px">
+    <h2 id="ctlh">3. Control assessment</h2>
+    <p class="mute" id="ctlsub" style="margin:.4em 0 0;max-width:80ch"></p>
+    <div class="ctlsum" id="ctlsum"></div>
+    <div class="scroll" style="margin-top:12px"><table class="ctl stack" id="ctl"><thead><tr><th>ID</th><th>Control</th><th>Status</th><th>Evidence or gap</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section class="sec" style="margin-top:44px">
+    <div class="hd"><h2>4. Assessment summary</h2><div class="acts"><button class="btn pri" id="copy" type="button">Copy as Markdown</button><button class="btn" id="print" type="button" hidden>Print</button></div></div>
+    <div class="report" id="rep"></div>
+  </section>
+</div></section>
+
+<style>
+footer{border-top:2px solid var(--ink)}
+.meth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+@media(max-width:900px){.meth{grid-template-columns:minmax(0,1fr)}}
+.meth ol{margin:10px 0 0;padding-left:20px;font-size:15px}.meth li{margin-bottom:6px}
+.mx td,.mx th{text-align:center}
+</style>
+<footer class="band"><div class="wrap">
+  <div class="meth">
+    <div><h2>Methodology</h2><p id="msum" class="small" style="max-width:70ch;margin:.6em 0 0"></p><ol id="msteps"></ol></div>
+    <div>
+      <h3>Tier matrix</h3>
+      <div class="scroll"><table class="mx" id="mx" style="margin-top:10px;max-width:440px"></table></div>
+      <h3 style="margin-top:24px">Sources</h3><ul id="srcs" class="small" style="padding-left:20px"></ul>
+      <p class="small mute" id="disc"></p>
+    </div>
+  </div>
+  <details style="margin-top:24px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Control library (31 controls)</summary>
+    <div class="scroll" style="margin-top:10px"><table class="stack" id="lib"><thead><tr><th>ID</th><th>Control</th><th>Required from</th><th>Trigger</th><th>Blocking from</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+  </details>
+</div></footer>
+
+<script id="rules" type="application/json">{"meta":{"name":"AI Use Case Risk Assessment","version":"0.3","company":"FundCo (fictional)","company_profile":"FundCo is a fictional Singapore transfer agent and fund administrator serving 40 fund managers and 150,000 investor accounts. Its clients are MAS-regulated and remain accountable for AI used by service providers (MAS 5.11), so FundCo applies the MAS Guidelines as its control baseline.","disclaimer":"Independent case study. Company, use cases and assessments are fictional. The method is the author's interpretation of the sources and is not legal or regulatory advice.","sources":[{"short":"MAS","title":"MAS Guidelines on Artificial Intelligence Risk Management (7 October 2026)","url":"https://www.mas.gov.sg/news/media-releases/2026/mas-sets-out-supervisory-expectations-on-responsible-ai-adoption-by-financial-institutions"},{"short":"IMDA","title":"IMDA Model AI Governance Framework for Agentic AI, v1.5 (20 May 2026)","url":"https://www.imda.gov.sg/resources/press-releases-factsheets-and-speeches/factsheets/2026/updated-model-ai-governance-framework-for-agentic-ai"}]},"method":{"summary":"MAS requires a documented, consistently applied method for rating impact, complexity and reliance (4.10–4.12) but does not prescribe one. This tool scores each factor from 1 to 3 and combines the results in an impact × likelihood matrix, treating complexity and reliance as likelihood drivers, as IMDA does for agents (2.1.1).","steps":["Classify: confirm the system meets the MAS definition of AI (1.3). Rules-based tools and RPA are out of scope.","Score: rate each factor Low (1), Medium (2) or High (3). Each dimension takes the average of its factors, rounded half up.","Override: if worst-case consequence (I1) and irreversibility (I4) are both High, impact is High.","Likelihood: average of complexity and reliance, rounded half up.","Tier: read from the impact × likelihood matrix.","Controls: the tier and control triggers (generative AI, agent, vendor model, customer impact, individual decisions) set the required controls.","Readiness: all controls met is Ready; non-blocking gaps only is Conditional; any blocking gap is Not ready (MAS 4.11)."],"rounding":{"high_from":2.5,"medium_from":1.5},"matrix":{"_rows_are_impact_cols_are_likelihood":"1=Low, 2=Medium, 3=High","1":{"1":"Low","2":"Low","3":"Medium"},"2":{"1":"Low","2":"Medium","3":"High"},"3":{"1":"Medium","2":"High","3":"High"}},"override":{"if_all":{"I1":3,"I4":3},"set_impact":3},"tiers":[{"name":"Low","description":"Baseline governance, data, security and vendor controls (MAS 2.5, fn 12)."},{"name":"Medium","description":"Baseline controls plus testing, human review, peer review, monitoring and change management."},{"name":"High","description":"Medium-tier controls plus independent validation, kill switch, tested fallback and periodic revalidation."}],"decisions":{"ready":{"label":"Ready","residual":"Residual risk within appetite."},"conditions":{"label":"Conditional","residual":"Residual risk within appetite once open gaps are closed. No blocking gaps."},"not_ready":{"label":"Not ready","residual":"Residual risk exceeds appetite. Blocking gaps are open."}},"statuses":[{"key":"in_place","label":"In place"},{"key":"partial","label":"Partial"},{"key":"missing","label":"Missing"}]},"profile_questions":[{"id":"P1","text":"What technology produces the output?","help":"Rules-based tools and RPA are not AI under MAS 1.3 and footnote 6.","ref":"MAS 1.3, fn 6","options":[{"key":"rules","label":"Rules, formulas or RPA (no learning)","not_ai":true},{"key":"ml_simple","label":"Traditional ML (e.g. regression, decision trees)","c1":1},{"key":"ml_complex","label":"Advanced ML (e.g. deep learning, document AI)","c1":2},{"key":"genai","label":"Generative AI / LLM","c1":3,"flag":"genai"}]},{"id":"P2","text":"Does it operate as an AI agent?","help":"Plans steps and calls tools or systems on its own.","ref":"MAS 1.11; IMDA 1.1","options":[{"key":"no","label":"No"},{"key":"yes","label":"Yes","flag":"agent"}]},{"id":"P3","text":"Where is the model sourced?","help":"The firm remains accountable for vendor AI.","ref":"MAS 4.2, 5.11","options":[{"key":"in_house","label":"In-house"},{"key":"third_party_api","label":"Third-party API","flag":"third_party"},{"key":"embedded_vendor","label":"Embedded in vendor software","flag":"third_party"}]}],"dimensions":[{"id":"impact","name":"Impact","ref":"MAS 4.12","definition":"Consequences of failure for the firm, customers and stakeholders, including data sensitivity."},{"id":"complexity","name":"Complexity","ref":"MAS 4.12","definition":"Technology, novelty, explainability and visibility into vendor models."},{"id":"reliance","name":"Reliance","ref":"MAS 4.12","definition":"Degree of autonomy and human involvement in the outcome."}],"questions":[{"id":"I1","dimension":"impact","text":"Worst realistic consequence of an error","help":"Assume the error passes existing checks.","ref":"MAS 4.12","options":[{"value":1,"label":"Minor, easily corrected"},{"value":2,"label":"Rework, delay or internal cost"},{"value":3,"label":"Financial loss, customer harm or regulatory breach"}]},{"id":"I2","dimension":"impact","text":"Who is affected","help":"Customers include investors and client institutions.","ref":"MAS 4.12","options":[{"value":1,"label":"Internal staff only"},{"value":2,"label":"Customers, indirectly"},{"value":3,"label":"Customers, directly (money, holdings or data)"}]},{"id":"I3","dimension":"impact","text":"Data sensitivity","help":"Include data sent to vendors.","ref":"MAS 4.12, 5.4","options":[{"value":1,"label":"Public or non-sensitive"},{"value":2,"label":"Confidential business data"},{"value":3,"label":"Personal or transaction data"}]},{"id":"I4","dimension":"impact","text":"Reversibility and scale","help":"Can errors be undone, and how many cases can one error affect?","ref":"IMDA 2.1.1","options":[{"value":1,"label":"Caught before effect, or single case"},{"value":2,"label":"Reversible with effort, limited cases"},{"value":3,"label":"Irreversible, or affects many cases"}]},{"id":"I5","dimension":"impact","text":"Influence on decisions about individuals","help":"Eligibility, pricing or treatment. Triggers fairness controls.","ref":"MAS 5.7","options":[{"value":1,"label":"None"},{"value":2,"label":"Indirect input"},{"value":3,"label":"Determines the decision"}]},{"id":"C1","dimension":"complexity","text":"Technology complexity","help":"Set from the technology type.","ref":"MAS 4.12","derived_from":"P1","options":[{"value":1,"label":"Traditional ML"},{"value":2,"label":"Advanced ML"},{"value":3,"label":"Generative AI / LLM"}]},{"id":"C2","dimension":"complexity","text":"Maturity of the application","help":"","ref":"MAS 4.12","options":[{"value":1,"label":"Established in the industry"},{"value":2,"label":"New to the firm"},{"value":3,"label":"Novel, few precedents"}]},{"id":"C3","dimension":"complexity","text":"Explainability and visibility","help":"For vendor AI, consider visibility into the model and data.","ref":"MAS 4.12","options":[{"value":1,"label":"Fully traceable"},{"value":2,"label":"Partly explainable (sources, confidence scores)"},{"value":3,"label":"Opaque, or limited vendor visibility"}]},{"id":"C4","dimension":"complexity","text":"Dependencies","help":"Links to other systems, models or agents.","ref":"MAS 4.12 fn 26","options":[{"value":1,"label":"Standalone"},{"value":2,"label":"One or two systems"},{"value":3,"label":"Multiple systems or chained models"}]},{"id":"R1","dimension":"reliance","text":"Reliance on the AI output","help":"Assess actual practice, not policy.","ref":"MAS 4.12","options":[{"value":1,"label":"One input to a human decision"},{"value":2,"label":"Human reviews, usually accepts"},{"value":3,"label":"AI output is the decision"}]},{"id":"R2","dimension":"reliance","text":"Autonomy of action","help":"","ref":"MAS 4.12; IMDA 2.1.1","options":[{"value":1,"label":"Informs a human only"},{"value":2,"label":"Drafts actions for approval"},{"value":3,"label":"Executes actions directly"}]},{"id":"R3","dimension":"reliance","text":"Error detectability","help":"Consider volume, time pressure and automation bias.","ref":"MAS 5.9","options":[{"value":1,"label":"Easy to verify"},{"value":2,"label":"Requires effort at volume"},{"value":3,"label":"Hard to detect, or sampled only"}]}],"flags":{"genai":"Generative AI","agent":"AI agent","third_party":"Vendor model","customer_impact":"Customer impact","individual_decisions":"Individual decisions"},"derived_flags":{"customer_impact":{"question":"I2","min":2},"individual_decisions":{"question":"I5","min":2}},"controls":[{"id":"GOV-1","area":"Governance","title":"AI inventory registration","requirement":"Inventory entry complete per MAS 4.7, including agent tools and guardrails where relevant.","evidence":"Inventory entry","min_tier":"Low","when":[],"blocking_from":"Low","refs":"MAS 4.5–4.9, fn 25"},{"id":"GOV-2","area":"Governance","title":"Materiality assessment approval","requirement":"Inherent and residual ratings documented and approved by the designated control function.","evidence":"Signed assessment","min_tier":"Low","when":[],"blocking_from":"Low","refs":"MAS 4.10–4.13"},{"id":"GOV-3","area":"Governance","title":"Permitted use and review cycle","requirement":"Use is on the approved list, with a scheduled review date.","evidence":"Approved tool list","min_tier":"Low","when":[],"blocking_from":null,"refs":"MAS 2.5"},{"id":"GOV-4","area":"Governance","title":"User training and output labelling","requirement":"Users trained on limitations and automation bias; AI outputs labelled.","evidence":"Training records","min_tier":"Low","when":[],"blocking_from":null,"refs":"MAS 2.5, 5.5, 5.9; IMDA 2.4"},{"id":"DAT-1","area":"Data","title":"Data classification and PDPA review","requirement":"Data classified; PDPA and client-contract use confirmed; data minimised.","evidence":"PDPA assessment","min_tier":"Low","when":[],"blocking_from":"Low","refs":"MAS 5.4"},{"id":"DAT-2","area":"Data","title":"Data quality and lineage","requirement":"Sources, quality checks, representativeness and lineage documented.","evidence":"Data documentation","min_tier":"Medium","when":[],"blocking_from":null,"refs":"MAS 5.4"},{"id":"TPR-1","area":"Third party","title":"Vendor contract terms","requirement":"Limits on vendor data use and retention, model change notification, audit rights.","evidence":"Contract clauses","min_tier":"Low","when":["third_party"],"blocking_from":"Low","refs":"MAS 5.10, 5.11(f); IMDA 2.2.1"},{"id":"TPR-2","area":"Third party","title":"Vendor AI testing in own context","requirement":"Tested on own data and workflows; compensating tests where disclosure is limited.","evidence":"Test report","min_tier":"Medium","when":["third_party"],"blocking_from":null,"refs":"MAS 5.10"},{"id":"DOC-1","area":"Documentation","title":"Design and model selection record","requirement":"Selection rationale, versions, configuration and test results recorded to a reproducible standard.","evidence":"Design note","min_tier":"Medium","when":[],"blocking_from":null,"refs":"MAS 5.12–5.13, 5.17"},{"id":"TRN-1","area":"Transparency","title":"Customer disclosure and redress","requirement":"Customers informed of AI use, with a channel to query outcomes.","evidence":"Disclosure wording","min_tier":"Medium","when":["customer_impact"],"blocking_from":null,"refs":"MAS 5.5–5.6"},{"id":"TRN-2","area":"Transparency","title":"Output explainability","requirement":"Each output explainable at the level the decision requires.","evidence":"Sample explanations","min_tier":"High","when":[],"blocking_from":null,"refs":"MAS 5.6"},{"id":"FAI-1","area":"Fairness","title":"Fairness risk review","requirement":"Fairness defined for the use case; harmful bias identified and mitigated.","evidence":"Fairness note","min_tier":"Medium","when":["individual_decisions"],"blocking_from":null,"refs":"MAS 5.7"},{"id":"FAI-2","area":"Fairness","title":"Formal fairness assessment","requirement":"Documented assessment of attributes, metrics, results and mitigations.","evidence":"Fairness report","min_tier":"High","when":["individual_decisions"],"blocking_from":"High","refs":"MAS 5.8"},{"id":"HUM-1","area":"Human oversight","title":"Human review and override","requirement":"Reviewer role, checks and override authority defined and workable.","evidence":"Procedure","min_tier":"Medium","when":[],"blocking_from":"Medium","refs":"MAS 5.9"},{"id":"HUM-2","area":"Human oversight","title":"Oversight effectiveness monitoring","requirement":"Override rates, review times and near misses tracked.","evidence":"Oversight dashboard","min_tier":"High","when":[],"blocking_from":null,"refs":"MAS 5.9; IMDA 2.2.2"},{"id":"HUM-3","area":"Human oversight","title":"Approval checkpoints for agent actions","requirement":"Human approval for high-stakes or irreversible actions; deny by default on failure.","evidence":"Approval design","min_tier":"Medium","when":["agent"],"blocking_from":"Medium","refs":"IMDA 2.2.2"},{"id":"AGT-1","area":"Agent limits","title":"Least privilege and hard limits","requirement":"Minimum tool and data access; limits enforced in code, not prompts.","evidence":"Permission matrix","min_tier":"Low","when":["agent"],"blocking_from":"Low","refs":"IMDA 2.1.2, 2.3.1; MAS 1.11, 5.22(a)"},{"id":"AGT-2","area":"Agent limits","title":"Agent identity and action logging","requirement":"Unique agent identity; every action logged and attributable.","evidence":"Action log","min_tier":"Low","when":["agent"],"blocking_from":"Low","refs":"IMDA 2.1.2, 2.3.3; MAS fn 25"},{"id":"TST-1","area":"Testing","title":"Pre-deployment testing","requirement":"Key metrics tested against agreed thresholds, including edge cases.","evidence":"Test results","min_tier":"Medium","when":[],"blocking_from":"Medium","refs":"MAS 5.14"},{"id":"TST-2","area":"Testing","title":"Generative AI risk testing","requirement":"Hallucination, harmful content, data leakage and prompt injection tested; guardrails verified.","evidence":"Red-team results","min_tier":"Medium","when":["genai"],"blocking_from":"Medium","refs":"MAS 5.15, 1.10"},{"id":"TST-3","area":"Testing","title":"End-to-end agent testing","requirement":"Full workflow tested in a realistic environment, including tool calls.","evidence":"Workflow test results","min_tier":"Medium","when":["agent"],"blocking_from":"Medium","refs":"MAS 5.15; IMDA 2.3.2"},{"id":"SEC-1","area":"Security","title":"Access and environment security","requirement":"Approved environment, role-based access, MFA and segregation of duties.","evidence":"Access review","min_tier":"Low","when":[],"blocking_from":"Low","refs":"MAS 5.16"},{"id":"SEC-2","area":"Security","title":"Security testing","requirement":"Penetration testing or red teaming completed; findings remediated.","evidence":"Test report","min_tier":"High","when":[],"blocking_from":null,"refs":"MAS 5.22(b)"},{"id":"REV-1","area":"Review","title":"Independent pre-launch review","requirement":"Reviewed by a party outside the build team; peer review suffices below High.","evidence":"Review sign-off","min_tier":"Medium","when":[],"blocking_from":"Medium","refs":"MAS 5.18, 5.20"},{"id":"REV-2","area":"Review","title":"Independent validation","requirement":"Formal validation by an independent function before launch.","evidence":"Validation report","min_tier":"High","when":[],"blocking_from":"High","refs":"MAS 5.19"},{"id":"MON-1","area":"Monitoring","title":"Performance monitoring","requirement":"Metrics, drift thresholds and incident process in place.","evidence":"Monitoring dashboard","min_tier":"Medium","when":[],"blocking_from":null,"refs":"MAS 5.23"},{"id":"MON-2","area":"Monitoring","title":"Prompt and output logging","requirement":"Prompts, outputs and model versions logged and retained.","evidence":"Log sample","min_tier":"Medium","when":["genai"],"blocking_from":null,"refs":"MAS 5.23(d)"},{"id":"MON-3","area":"Monitoring","title":"Kill switch","requirement":"Named owner can suspend the system via a tested runbook.","evidence":"Runbook","min_tier":"High","when":[],"blocking_from":"High","refs":"MAS 5.3, 5.23(b)"},{"id":"MON-4","area":"Monitoring","title":"Periodic revalidation","requirement":"Independent revalidation on an agreed schedule.","evidence":"Revalidation schedule","min_tier":"High","when":[],"blocking_from":null,"refs":"MAS 5.24"},{"id":"CHG-1","area":"Change","title":"Change management","requirement":"Model, prompt and vendor changes assessed, approved and versioned.","evidence":"Change log","min_tier":"Medium","when":[],"blocking_from":null,"refs":"MAS 5.25"},{"id":"CON-1","area":"Contingency","title":"Tested fallback","requirement":"Manual fallback documented and tested, including vendor outage or exit.","evidence":"Fallback test record","min_tier":"High","when":[],"blocking_from":"High","refs":"MAS 5.3, 5.11(e)"}],"use_cases":[{"id":"UC0","name":"Cash reconciliation matching (rules-based)","category":"TA-specific","owner":"Head of Fund Accounting","lifecycle":"Live","users":"Reconciliation team","description":"Python scripts match bank cash to expected subscription and redemption flows using fixed rules. Breaks go to an exception queue.","answers":{"P1":"rules"},"rationale":{"P1":"Fixed matching rules and tolerances; no learning from data. Out of scope under MAS 1.3 and footnote 6."},"controls":{},"summary":"Not AI. Covered by standard technology risk controls."},{"id":"UC1","name":"Operations procedures assistant","category":"Universal","owner":"Head of Operations Excellence","lifecycle":"Pilot (live)","users":"120 operations staff","description":"LLM assistant that answers staff questions from internal procedure manuals, with source citations.","answers":{"P1":"genai","P2":"no","P3":"third_party_api","I1":2,"I2":1,"I3":2,"I4":1,"I5":1,"C2":1,"C3":2,"C4":2,"R1":1,"R2":1,"R3":1},"rationale":{"I1":"A wrong step causes rework; maker-checker limits loss.","I2":"Internal users only.","I3":"Confidential procedures; no investor data ingested.","I4":"Single case; source can be checked before acting.","I5":"Not used for investor decisions.","C2":"Common across the industry.","C3":"Cites sources; wording is generated.","C4":"Procedure library and LLM API.","R1":"The procedure remains the authority.","R2":"Text output only.","R3":"Source link allows a quick check."},"controls":{"GOV-1":{"status":"in_place","note":"Registered."},"GOV-2":{"status":"in_place","note":"Approved by Head of Operations Excellence."},"GOV-3":{"status":"in_place","note":"On approved list; six-monthly review."},"GOV-4":{"status":"in_place","note":"Onboarding module; outputs labelled."},"DAT-1":{"status":"in_place","note":"Personal-data documents blocked at ingestion."},"TPR-1":{"status":"in_place","note":"Enterprise terms: no training on inputs, 30-day retention."},"SEC-1":{"status":"in_place","note":"SSO with MFA; operations group only."}},"summary":"Low tier. All baseline controls in place."},{"id":"UC2","name":"Developer coding assistant","category":"Universal","owner":"Head of Technology","lifecycle":"Proposed","users":"25 developers","description":"Vendor AI code completion in developers' IDE for platform integration work.","answers":{"P1":"genai","P2":"no","P3":"embedded_vendor","I1":2,"I2":1,"I3":2,"I4":1,"I5":1,"C2":1,"C3":3,"C4":1,"R1":1,"R2":2,"R3":2},"rationale":{"I1":"Defects caught in review and testing; outcome is rework.","I2":"Developers only; release controls apply.","I3":"Source code is shared with the vendor.","I4":"Code is reviewed and tested before release.","I5":"Not applicable.","C2":"Widely adopted.","C3":"Vendor model with limited visibility.","C4":"Standalone plug-in.","R1":"Developer decides on each suggestion.","R2":"Suggestions require acceptance.","R3":"Plausible-looking defects need careful review."},"controls":{"GOV-1":{"status":"in_place","note":"Registered."},"GOV-2":{"status":"in_place","note":"This assessment."},"GOV-3":{"status":"partial","note":"Not yet on approved list."},"GOV-4":{"status":"missing","note":"No guidance on reviewing AI-suggested code."},"DAT-1":{"status":"in_place","note":"Source code classified as confidential."},"TPR-1":{"status":"missing","note":"Standard terms allow vendor use of code for service improvement."},"SEC-1":{"status":"in_place","note":"Licences issued via SSO."}},"summary":"Low tier, but blocked by vendor data terms."},{"id":"UC3","name":"Investor enquiry copilot","category":"Universal","owner":"Head of Investor Services","lifecycle":"Pilot","users":"30 officers; 1,500 enquiries a month","description":"Drafts replies to investor and distributor emails using CRM, read-only holdings and procedures. Officers review and send every reply.","answers":{"P1":"genai","P2":"no","P3":"third_party_api","I1":3,"I2":2,"I3":3,"I4":2,"I5":1,"C2":2,"C3":2,"C4":2,"R1":2,"R2":2,"R3":2},"rationale":{"I1":"A wrong cut-off time or dealing status could cause a missed dealing day.","I2":"Replies are sent by staff, not the AI.","I3":"Investor identity and holdings in prompts.","I4":"Correctable, but the investor may act first.","I5":"No eligibility decisions.","C2":"Common in customer service; new to FundCo.","C3":"Sources shown; wording is generated.","C4":"CRM and holdings lookup.","R1":"Drafts are usually sent with light edits.","R2":"Draft only; officer sends.","R3":"Review thins during month-end peaks."},"controls":{"GOV-1":{"status":"in_place","note":"Registered."},"GOV-2":{"status":"in_place","note":"This assessment."},"GOV-3":{"status":"in_place","note":"Approved for Investor Services."},"GOV-4":{"status":"in_place","note":"Officers trained; drafts labelled in CRM."},"DAT-1":{"status":"in_place","note":"PDPA review complete; case data only."},"TPR-1":{"status":"in_place","note":"Enterprise terms; no training on inputs."},"SEC-1":{"status":"in_place","note":"Role-based CRM access with MFA."},"DAT-2":{"status":"in_place","note":"Procedure library owned and reviewed monthly."},"TPR-2":{"status":"in_place","note":"Tested on 300 historical enquiries."},"DOC-1":{"status":"in_place","note":"Design note, prompt versions and results stored."},"TRN-1":{"status":"partial","note":"Complaints channel exists; AI drafting not disclosed."},"HUM-1":{"status":"in_place","note":"Send enabled only after officer confirmation."},"TST-1":{"status":"in_place","note":"95% accuracy threshold met."},"TST-2":{"status":"in_place","note":"Hallucination, injection and leakage tests passed."},"REV-1":{"status":"in_place","note":"Peer review by Investor Services risk lead."},"MON-1":{"status":"partial","note":"Manual weekly sampling only."},"MON-2":{"status":"in_place","note":"Prompts and replies logged per records policy."},"CHG-1":{"status":"partial","note":"Prompt changes not version-controlled."}},"summary":"Medium tier. Conditional on disclosure, monitoring and change management."},{"id":"UC4","name":"KYC document extraction","category":"Universal","owner":"Head of Investor Onboarding","lifecycle":"Proposed","users":"Onboarding team; 2,000 accounts a year","description":"Vendor document AI extracts onboarding data from identity and address documents. Low-confidence fields go to a checker.","answers":{"P1":"ml_complex","P2":"no","P3":"embedded_vendor","I1":3,"I2":2,"I3":3,"I4":2,"I5":2,"C2":1,"C3":3,"C4":2,"R1":2,"R2":2,"R3":3},"rationale":{"I1":"Incorrect KYC data creates AML/CFT exposure.","I2":"Staff make the onboarding decision.","I3":"Identity documents.","I4":"Errors persist until periodic review.","I5":"Feeds onboarding and screening decisions.","C2":"Mature technology.","C3":"Vendor model; confidence scores only.","C4":"Document store and onboarding system.","R1":"High-confidence fields are not reviewed.","R2":"Populates records; checker approves the account.","R3":"High-confidence errors are not surfaced."},"controls":{"GOV-1":{"status":"in_place","note":"Registered."},"GOV-2":{"status":"in_place","note":"This assessment."},"GOV-3":{"status":"in_place","note":"Approved for onboarding pilot."},"GOV-4":{"status":"partial","note":"Checker training not yet delivered."},"DAT-1":{"status":"in_place","note":"PDPA review complete; Singapore data region."},"TPR-1":{"status":"in_place","note":"Data-use and change-notice clauses signed."},"SEC-1":{"status":"in_place","note":"Vendor access via SSO with MFA."},"DAT-2":{"status":"partial","note":"Document mix not profiled."},"TPR-2":{"status":"missing","note":"Vendor-reported accuracy only."},"DOC-1":{"status":"partial","note":"Configuration not documented."},"TRN-1":{"status":"in_place","note":"Automated processing disclosed on form."},"FAI-1":{"status":"missing","note":"Accuracy not tested across document types and scripts."},"HUM-1":{"status":"in_place","note":"Checker reviews low-confidence fields."},"TST-1":{"status":"partial","note":"No testing on FundCo documents."},"REV-1":{"status":"missing","note":"No independent review scheduled."},"MON-1":{"status":"missing","note":"No post-launch accuracy monitoring."},"CHG-1":{"status":"partial","note":"Vendor updates applied automatically."}},"summary":"Medium tier. Blocked pending own-context testing and independent review."},{"id":"UC5","name":"Dealing instruction extraction","category":"TA-specific","owner":"Head of Dealing","lifecycle":"Pilot","users":"Dealing team; 6,000 instructions a month","description":"LLM extracts subscription, redemption and switch instructions from emails and forms into draft orders for checker release.","answers":{"P1":"genai","P2":"no","P3":"third_party_api","I1":3,"I2":3,"I3":3,"I4":3,"I5":1,"C2":2,"C3":2,"C4":2,"R1":2,"R2":2,"R3":3},"rationale":{"I1":"A wrong amount or fund results in a mispriced deal.","I2":"Directly affects investor holdings.","I3":"Identity and transaction data.","I4":"Post-NAV corrections require compensation; errors can repeat.","I5":"Not applicable.","C2":"Used by peers; new to FundCo.","C3":"Fields shown beside source; extraction is generated.","C4":"Inbox, scanning and order system.","R1":"Complete-looking orders tend to be released.","R2":"Draft orders need checker release.","R3":"Volume peaks before cut-off."},"controls":{"GOV-1":{"status":"in_place","note":"Registered."},"GOV-2":{"status":"in_place","note":"This assessment."},"GOV-3":{"status":"in_place","note":"Approved for dealing pilot."},"GOV-4":{"status":"in_place","note":"Checkers trained; orders flagged as AI-extracted."},"DAT-1":{"status":"in_place","note":"PDPA review complete."},"TPR-1":{"status":"in_place","note":"Enterprise terms; no training on inputs."},"SEC-1":{"status":"in_place","note":"Maker-checker enforced in order system."},"DAT-2":{"status":"in_place","note":"Instruction formats catalogued by distributor."},"TPR-2":{"status":"in_place","note":"Tested on 2,000 historical instructions."},"DOC-1":{"status":"in_place","note":"Design note and prompt versions stored."},"TRN-1":{"status":"in_place","note":"Distributor agreements updated."},"HUM-1":{"status":"in_place","note":"Each field shown beside source text."},"TST-1":{"status":"in_place","note":"99.5% field accuracy threshold met."},"TST-2":{"status":"in_place","note":"Handwritten, multi-instruction and spoofed inputs tested."},"REV-1":{"status":"in_place","note":"Peer review by dealing risk lead."},"MON-1":{"status":"in_place","note":"Daily accuracy report."},"MON-2":{"status":"in_place","note":"Inputs, outputs and model versions logged."},"CHG-1":{"status":"in_place","note":"Versions pinned; changes approved."},"TRN-2":{"status":"in_place","note":"Each field linked to source text."},"HUM-2":{"status":"partial","note":"Override data captured, not reviewed."},"SEC-2":{"status":"missing","note":"Red teaming not scheduled."},"REV-2":{"status":"missing","note":"Validation not started."},"MON-3":{"status":"partial","note":"No named owner or runbook."},"MON-4":{"status":"missing","note":"No revalidation schedule."},"CON-1":{"status":"in_place","note":"Manual keying retained; tested quarterly."}},"summary":"High tier. Blocked pending independent validation and kill switch."},{"id":"UC6A","name":"Dealing exception agent (as proposed)","category":"TA-specific","owner":"Head of Dealing","lifecycle":"Proposed","users":"Exceptions team; 900 exceptions a month","description":"Agent resolves dealing exceptions across order, cash and investor systems. It auto-matches payments within tolerance and emails distributors without approval.","answers":{"P1":"genai","P2":"yes","P3":"third_party_api","I1":3,"I2":3,"I3":3,"I4":3,"I5":1,"C2":3,"C3":2,"C4":3,"R1":3,"R2":3,"R3":2},"rationale":{"I1":"Misallocated cash; data sent to the wrong distributor.","I2":"Directly affects investor orders.","I3":"Investor, bank and transaction data.","I4":"Emails are irreversible; errors can repeat at scale.","I5":"Not applicable.","C2":"Few industry precedents.","C3":"Steps logged; reasoning is generated.","C4":"Four systems plus LLM API.","R1":"Agent action is final within scope.","R2":"Executes matches and sends emails.","R3":"Post-hoc sampling only."},"controls":{"GOV-1":{"status":"partial","note":"Agent tools and access not recorded."},"GOV-2":{"status":"in_place","note":"This assessment."},"GOV-3":{"status":"in_place","note":"Within permitted pilot use."},"GOV-4":{"status":"missing","note":"No supervision training."},"DAT-1":{"status":"in_place","note":"PDPA review complete."},"TPR-1":{"status":"in_place","note":"Enterprise terms; no training on inputs."},"SEC-1":{"status":"in_place","note":"Approved cloud environment."},"AGT-1":{"status":"missing","note":"Write access to entire order system; prompt-only limits."},"AGT-2":{"status":"partial","note":"Shared service account."},"DAT-2":{"status":"in_place","note":"Exception categories documented."},"TPR-2":{"status":"partial","note":"No regression tests for model updates."},"DOC-1":{"status":"partial","note":"Prompt and tool versions not tracked."},"TRN-1":{"status":"missing","note":"AI-generated emails not disclosed."},"HUM-1":{"status":"partial","note":"Post-hoc sampling only."},"HUM-3":{"status":"missing","note":"No approval before actions."},"TST-1":{"status":"partial","note":"No pass thresholds agreed."},"TST-2":{"status":"partial","note":"No prompt-injection tests."},"TST-3":{"status":"missing","note":"No end-to-end testing."},"REV-1":{"status":"missing","note":"No independent review."},"MON-1":{"status":"missing","note":"No metrics defined."},"MON-2":{"status":"in_place","note":"Prompts, tool calls and outputs logged."},"CHG-1":{"status":"missing","note":"Model version not pinned."},"TRN-2":{"status":"partial","note":"No reviewer-facing explanation."},"HUM-2":{"status":"missing","note":"No oversight metrics."},"SEC-2":{"status":"missing","note":"No security testing."},"REV-2":{"status":"missing","note":"No independent validation."},"MON-3":{"status":"missing","note":"Suspension requires an IT change."},"MON-4":{"status":"missing","note":"No revalidation schedule."},"CON-1":{"status":"in_place","note":"Manual exception queue retained."}},"summary":"High tier. Not ready: the agent acts without approval and is over-privileged."},{"id":"UC6B","name":"Dealing exception agent (redesigned)","category":"TA-specific","owner":"Head of Dealing","lifecycle":"Proposed (pilot)","users":"Exceptions team; one-client pilot","description":"Same agent with read-only access, human approval for every action and hard limits (SGD 50,000 cap, distributor allow-list). Piloted with one client.","answers":{"P1":"genai","P2":"yes","P3":"third_party_api","I1":3,"I2":3,"I3":3,"I4":3,"I5":1,"C2":3,"C3":2,"C4":3,"R1":2,"R2":2,"R3":2},"rationale":{"I1":"Consequence unchanged by the redesign.","I2":"Directly affects investor orders.","I3":"Investor, bank and transaction data.","I4":"Approved emails remain irreversible.","I5":"Not applicable.","C2":"Few industry precedents.","C3":"Evidence shown for each proposal.","C4":"Same systems, read-only.","R1":"A human approves each action.","R2":"No action without approval.","R3":"Rubber-stamping risk, monitored under HUM-2."},"controls":{"GOV-1":{"status":"in_place","note":"Agent ID, interfaces and guardrails recorded."},"GOV-2":{"status":"in_place","note":"This assessment."},"GOV-3":{"status":"in_place","note":"Approved for one-client pilot."},"GOV-4":{"status":"in_place","note":"Approvers trained, including automation bias."},"DAT-1":{"status":"in_place","note":"PDPA review complete; allow-list prevents misdirection."},"TPR-1":{"status":"in_place","note":"Enterprise terms; change notices."},"SEC-1":{"status":"in_place","note":"Approvals require MFA."},"AGT-1":{"status":"in_place","note":"Read-only APIs; cap and allow-list enforced in code."},"AGT-2":{"status":"in_place","note":"Dedicated agent identity; full action log."},"DAT-2":{"status":"in_place","note":"Exception categories documented."},"TPR-2":{"status":"in_place","note":"Regression suite run on every model change."},"DOC-1":{"status":"in_place","note":"Prompts, tools and results versioned."},"TRN-1":{"status":"in_place","note":"Emails state AI preparation and staff approval."},"HUM-1":{"status":"in_place","note":"Officer approves or rejects each action."},"HUM-3":{"status":"in_place","note":"Approval required; deny by default on failure."},"TST-1":{"status":"in_place","note":"98% accuracy on 1,000 historical exceptions."},"TST-2":{"status":"in_place","note":"Injection and leakage tests passed."},"TST-3":{"status":"in_place","note":"End-to-end tests in UAT."},"REV-1":{"status":"in_place","note":"Peer review complete."},"MON-1":{"status":"in_place","note":"Daily accuracy, approval and ageing metrics."},"MON-2":{"status":"in_place","note":"Prompts, tool calls and approvals logged."},"CHG-1":{"status":"in_place","note":"Versions pinned; change board approval."},"TRN-2":{"status":"in_place","note":"Evidence shown for each proposal."},"HUM-2":{"status":"partial","note":"Dashboard in build; weekly manual review."},"SEC-2":{"status":"partial","note":"Red team booked before scale-up."},"REV-2":{"status":"in_place","note":"Validated by second-line model risk."},"MON-3":{"status":"in_place","note":"Console suspension; runbook tested."},"MON-4":{"status":"partial","note":"Schedule pending approval."},"CON-1":{"status":"in_place","note":"Manual exception queue is the fallback."}},"summary":"High tier. Conditional: controls bring residual risk within appetite."}]}</script>
+<script>
+/* Scoring engine - JavaScript twin of app/engine.py.
+   Both read the same rules/rules.json; tests/test_parity.py checks they agree. */
+(function (root) {
+  const TIERS = ["Low", "Medium", "High"];
+  const LEVEL = { 1: "Low", 2: "Medium", 3: "High" };
+
+  function band(v, rules) {
+    const r = rules.method.rounding;
+    return v >= r.high_from ? 3 : v >= r.medium_from ? 2 : 1;
+  }
+  function profileOption(rules, qid, key) {
+    const q = rules.profile_questions.find(x => x.id === qid);
+    return q ? q.options.find(o => o.key === key) || null : null;
+  }
+  function tierRank(t) { return TIERS.indexOf(t); }
+  function round2(x) { return Math.round(x * 100) / 100; }
+  function optionLabel(q, v) { const o = q.options.find(o => o.value === v); return o ? o.label : String(v); }
+
+  function assess(answers, rules) {
+    const p1 = profileOption(rules, "P1", answers.P1);
+    if (!p1) return { complete: false, missing: ["P1"] };
+    if (p1.not_ai) return { complete: true, is_ai: false };
+
+    const flags = [];
+    for (const qid of ["P1", "P2", "P3"]) {
+      const o = profileOption(rules, qid, answers[qid]);
+      if (o && o.flag && !flags.includes(o.flag)) flags.push(o.flag);
+    }
+    const values = Object.assign({}, answers, { C1: p1.c1 });
+    const missing = rules.questions.filter(q => values[q.id] === undefined || values[q.id] === null || values[q.id] === "").map(q => q.id);
+    for (const qid of ["P2", "P3"]) if (!answers[qid]) missing.push(qid);
+    if (missing.length) return { complete: false, missing };
+
+    for (const [name, rule] of Object.entries(rules.derived_flags)) {
+      if (Number(values[rule.question]) >= rule.min && !flags.includes(name)) flags.push(name);
+    }
+
+    const dims = {};
+    for (const d of rules.dimensions) {
+      const scores = rules.questions.filter(q => q.dimension === d.id).map(q => Number(values[q.id]));
+      const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+      dims[d.id] = { average: round2(avg), level: band(avg, rules), override: false };
+    }
+    const ov = rules.method.override;
+    if (Object.entries(ov.if_all).every(([k, v]) => Number(values[k]) === v) && dims.impact.level < ov.set_impact) {
+      dims.impact.level = ov.set_impact;
+      dims.impact.override = true;
+    }
+    const likAvg = (dims.complexity.level + dims.reliance.level) / 2;
+    const likelihood = band(likAvg, rules);
+    const tier = rules.method.matrix[String(dims.impact.level)][String(likelihood)];
+    const drivers = rules.questions.filter(q => Number(values[q.id]) === 3)
+      .map(q => ({ id: q.id, dimension: q.dimension, text: q.text, answer: optionLabel(q, 3) }));
+    return { complete: true, is_ai: true, flags, dimensions: dims, likelihood: { average: likAvg, level: likelihood }, tier, drivers };
+  }
+
+  function requiredControls(result, rules) {
+    if (!result.complete || !result.is_ai) return [];
+    const rank = tierRank(result.tier);
+    return rules.controls
+      .filter(c => tierRank(c.min_tier) <= rank && c.when.every(w => result.flags.includes(w)))
+      .map(c => Object.assign({}, c, { blocking: c.blocking_from !== null && tierRank(c.blocking_from) <= rank }));
+  }
+
+  function decide(result, statuses, rules) {
+    const req = requiredControls(result, rules);
+    if (!req.length) return { key: null, required: [], gaps: [], blocking_gaps: [], coverage: null };
+    const gaps = req.filter(c => ((statuses[c.id] || {}).status) !== "in_place");
+    const blocking = gaps.filter(c => c.blocking);
+    const key = !gaps.length ? "ready" : !blocking.length ? "conditions" : "not_ready";
+    const inPlace = req.length - gaps.length;
+    return {
+      key, label: rules.method.decisions[key].label, residual: rules.method.decisions[key].residual,
+      required: req, gaps, blocking_gaps: blocking, in_place: inPlace,
+      coverage: Math.round(100 * inPlace / req.length)
+    };
+  }
+
+  function evaluateUseCase(uc, rules) {
+    const result = assess(uc.answers, rules);
+    return { result, decision: decide(result, uc.controls || {}, rules) };
+  }
+
+  const api = { TIERS, LEVEL, band, assess, requiredControls, decide, evaluateUseCase, tierRank };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.Engine = api;
+})(typeof window !== "undefined" ? window : this);
+
+</script>
+<script>
+{
+const R = JSON.parse(document.getElementById('rules').textContent);
+const E = window.Engine;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = s => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+const LV = {1:'Low', 2:'Medium', 3:'High'};
+const TC = {Low:'low', Medium:'med', High:'high'};
+const DEC = {ready:['ok','✓'], conditions:['warn','!'], not_ready:['bad','✕']};
+const n2 = x => Number(x).toFixed(2);
+const KEY = 'airisk.v1';
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+const clone = o => JSON.parse(JSON.stringify(o));
+const blank = () => ({id:'NEW', name:'New use case', category:'Custom', owner:'', lifecycle:'Proposed', users:'', description:'', answers:{}, rationale:{}, controls:{}, summary:''});
+const example = id => id === 'NEW' ? blank() : R.use_cases.find(u => u.id === id);
+const getCase = id => Object.assign(clone(example(id)), store[id] ? clone(store[id]) : {});
+const putCase = c => { store[c.id] = {name:c.name, description:c.description, owner:c.owner, lifecycle:c.lifecycle, users:c.users, answers:c.answers, rationale:c.rationale, controls:c.controls}; save(); };
+const allCases = () => R.use_cases.map(u => getCase(u.id)).concat(store.NEW ? [getCase('NEW')] : []);
+const tierChip = t => t ? `<span class="chip t-${TC[t]}"><i></i>${t}</span>` : `<span class="chip t-na"><i></i>Not AI</span>`;
+const decChip = d => d && d.key ? `<span class="dc ${DEC[d.key][0]}"><b>${DEC[d.key][1]}</b>${esc(d.label)}</span>` : `<span class="dc na"><b>–</b>Out of scope</span>`;
+const listJoin = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const hashOf = id => 'case-' + id.toLowerCase();
+const statusLabel = k => (R.method.statuses.find(s => s.key === k) || {}).label || 'Missing';
+
+/* ---------- heat map ---------- */
+const ro = new ResizeObserver(es => es.forEach(e => e.target._draw && e.target._draw()));
+function drawMatrix(fig, pts, hl, mini) {
+  const svg = fig.querySelector('svg');
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const tiny = W < 400;
+  const ml = mini || tiny ? 40 : 100, mb = mini ? 26 : 54, mt = 4, mr = 4;
+  const cw = (W - ml - mr) / 3, ch = (H - mt - mb) / 3;
+  let s = '';
+  for (let imp = 1; imp <= 3; imp++) for (let lik = 1; lik <= 3; lik++) {
+    const t = R.method.matrix[imp][lik], x = ml + (lik - 1) * cw, y = mt + (3 - imp) * ch;
+    s += `<rect x="${x + 1.5}" y="${y + 1.5}" width="${cw - 3}" height="${ch - 3}" class="c-${TC[t]}"/>`;
+    if (!mini) s += `<text x="${x + cw - 10}" y="${y + 20}" text-anchor="end" class="ct">${t}</text>`;
+  }
+  ['Low', 'Medium', 'High'].forEach((l, i) => {
+    const lab = mini || tiny ? l[0] : l;
+    s += `<text x="${ml + (i + .5) * cw}" y="${H - mb + 18}" text-anchor="middle" class="ax">${lab}</text>`;
+    s += `<text x="${ml - 8}" y="${mt + (2 - i + .5) * ch + 5}" text-anchor="end" class="ax">${lab}</text>`;
+  });
+  if (!mini) {
+    s += `<text x="${ml + 1.5 * cw}" y="${H - 8}" text-anchor="middle" class="axt">Likelihood</text>`;
+    s += `<text transform="translate(16 ${mt + 1.5 * ch}) rotate(-90)" text-anchor="middle" class="axt">Impact</text>`;
+  }
+  const cells = {};
+  pts.forEach(p => (cells[p.imp + '-' + p.lik] ||= []).push(p));
+  for (const k in cells) {
+    const arr = cells[k], [imp, lik] = k.split('-').map(Number), x0 = ml + (lik - 1) * cw, y0 = mt + (3 - imp) * ch;
+    arr.forEach((p, i) => {
+      const cx = x0 + cw * (i + 1) / (arr.length + 1), cy = y0 + ch * .52, on = hl === p.id;
+      const r = mini ? (on ? 9 : 5) : (on ? 13 : 10);
+      s += `<g class="pt${hl ? (on ? ' on' : ' dim') : ''}" data-id="${esc(p.id)}" ${mini ? '' : 'tabindex="0" role="link"'} aria-label="${esc(p.id + ' ' + p.name + ', ' + p.tier + ' tier')}">`
+        + `<circle class="hit" cx="${cx}" cy="${cy}" r="${Math.max(r + 6, 18)}"/><circle class="dot" cx="${cx}" cy="${cy}" r="${r}"/>`
+        + (!mini || on ? `<text class="pl" x="${cx}" y="${i % 2 ? cy - r - 8 : cy + r + 17}" text-anchor="middle">${esc(p.id)}</text>` : '')
+        + `</g>`;
+    });
+  }
+  svg.innerHTML = s;
+}
+function mountMatrix(fig, getPts, hl, mini) {
+  fig._draw = () => drawMatrix(fig, getPts(), hl, mini);
+  ro.observe(fig);
+  fig._draw();
+}
+function points(rows) {
+  return rows.filter(r => r.ev.result.is_ai && r.ev.result.complete).map(r => ({
+    id: r.c.id, name: r.c.name, tier: r.ev.result.tier, imp: r.ev.result.dimensions.impact.level,
+    lik: r.ev.result.likelihood.level, dec: r.ev.decision.label
+  }));
+}
+
+/* ---------- portfolio ---------- */
+function renderPortfolio() {
+  const rows = allCases().map(c => ({c, ev: E.evaluateUseCase(c, R)}));
+  const ai = rows.filter(r => r.ev.result.is_ai && r.ev.result.complete);
+  const notReady = ai.filter(r => r.ev.decision.key === 'not_ready');
+  $('#finding').textContent = `${notReady.length} of ${ai.length} AI use cases are not ready for launch`;
+  const areas = {};
+  ai.forEach(r => r.ev.decision.blocking_gaps.forEach(g => areas[g.area] = (areas[g.area] || 0) + 1));
+  const top = Object.entries(areas).sort((a, b) => b[1] - a[1]).slice(0, 3).map(a => a[0].toLowerCase());
+  const lowBlocked = notReady.filter(r => r.ev.result.tier === 'Low').length;
+  $('#findsub').textContent = (top.length ? `Main blockers: ${listJoin(top)}.` : 'No blocking gaps.')
+    + (lowBlocked ? ` ${lowBlocked === 1 ? 'One Low-tier use case is' : lowBlocked + ' Low-tier use cases are'} also blocked.` : '');
+  const nonAi = rows.filter(r => r.ev.result.complete && !r.ev.result.is_ai).length;
+  const figs = [
+    [ai.length, 'AI use cases'],
+    [nonAi, 'Excluded (not AI)'],
+    [ai.filter(r => r.ev.result.tier === 'High').length, 'High tier'],
+    [ai.length - notReady.length, 'Ready or conditional'],
+    [notReady.length, 'Not ready']
+  ];
+  $('#figs').innerHTML = figs.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
+  $('#inv tbody').innerHTML = rows.map(({c, ev}) => {
+    const r = ev.result, d = ev.decision;
+    return `<tr><td data-l="ID">${esc(c.id)}</td>
+      <td data-l="Use case"><span><a href="#${hashOf(c.id)}">${esc(c.name)}</a>${store[c.id] ? '<span class="ed">Edited</span>' : ''}<span class="sub">${esc(c.category)} · ${esc(c.lifecycle)}</span></span></td>
+      <td data-l="Tier">${r.complete ? tierChip(r.is_ai ? r.tier : null) : '<span class="mute">Incomplete</span>'}</td>
+      <td data-l="Readiness">${r.complete ? decChip(r.is_ai ? d : null) : ''}</td>
+      <td data-l="Controls met" class="num">${r.is_ai && d.required.length ? `${d.in_place} / ${d.required.length}` : '–'}</td></tr>`;
+  }).join('');
+  mountMatrix($('#pfig'), () => points(allCases().map(c => ({c, ev: E.evaluateUseCase(c, R)}))), null, false);
+}
+const pfig = $('#pfig'), tip = document.createElement('div');
+tip.className = 'tip'; tip.hidden = true; pfig.appendChild(tip);
+pfig.addEventListener('pointermove', e => {
+  const g = e.target.closest('.pt');
+  if (!g) { tip.hidden = true; return; }
+  const c = getCase(g.dataset.id), ev = E.evaluateUseCase(c, R);
+  tip.innerHTML = `<b>${esc(c.id)}: ${esc(c.name)}</b><br>${ev.result.tier} tier, ${esc(ev.decision.label)}<br>Controls met: ${ev.decision.in_place} / ${ev.decision.required.length}`;
+  const b = pfig.getBoundingClientRect();
+  tip.hidden = false;
+  tip.style.left = Math.min(e.clientX - b.left + 14, b.width - 250) + 'px';
+  tip.style.top = (e.clientY - b.top + 14) + 'px';
+});
+pfig.addEventListener('pointerleave', () => tip.hidden = true);
+pfig.addEventListener('click', e => { const g = e.target.closest('.pt'); if (g) location.hash = hashOf(g.dataset.id); });
+pfig.addEventListener('keydown', e => { const g = e.target.closest('.pt'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = hashOf(g.dataset.id); } });
+
+/* ---------- case view ---------- */
+let cur = null;
+function showCase(id) {
+  cur = getCase(id);
+  $('#pf').hidden = true; $('#case').hidden = false;
+  $('#reset').textContent = id === 'NEW' ? 'Clear' : 'Reset to example';
+  renderHead(); renderQuestions(); renderLive();
+}
+function renderHead() {
+  const c = cur;
+  if (c.id === 'NEW') {
+    $('#chead').innerHTML = `<h1>New assessment</h1><p class="desc">Entries are saved in this browser only.</p>
+      <div class="fields">${[['name','Use case'],['owner','Business owner'],['lifecycle','Stage'],['users','Users and volume']].map(([k, l]) =>
+        `<label>${l}<input type="text" id="f-${k}" data-f="${k}" value="${esc(c[k])}"></label>`).join('')}
+        <label style="grid-column:1/-1">Description<textarea id="f-description" data-f="description" rows="2">${esc(c.description)}</textarea></label></div>`;
+  } else {
+    const facts = [['ID', c.id], ['Owner', c.owner], ['Stage', c.lifecycle], ['Users', c.users], ['Category', c.category]];
+    $('#chead').innerHTML = `<h1>${esc(c.name)}</h1><p class="desc">${esc(c.description)}</p>
+      <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      ${store[c.id] ? '' : `<p class="concl"><b>Conclusion:</b> ${esc(c.summary)}</p>`}`;
+  }
+}
+function qHtml(q, profile) {
+  const val = cur.answers[q.id];
+  const opts = q.options.map(o => {
+    const v = profile ? o.key : o.value, on = profile ? val === o.key : Number(val) === o.value;
+    return `<label class="oc"><input type="radio" name="${q.id}" value="${v}" ${on ? 'checked' : ''}>`
+      + (profile ? '' : `<span class="lv lv${o.value}"><i></i>${LV[o.value]}</span>`)
+      + `<span class="tx">${esc(o.label)}</span></label>`;
+  }).join('');
+  return `<div class="q" role="radiogroup" aria-labelledby="l-${q.id}">
+    <div class="qh"><p class="ql" id="l-${q.id}">${q.id}. ${esc(q.text)}</p><span class="ref">${esc(q.ref)}</span></div>
+    ${q.help ? `<p class="help">${esc(q.help)}</p>` : ''}
+    <div class="opts${profile ? ' p' : ''}">${opts}</div>
+    ${profile ? '' : `<label class="rat"><span>Rationale</span><textarea rows="1" id="w-${q.id}" data-why="${q.id}">${esc(cur.rationale[q.id] || '')}</textarea></label>`}</div>`;
+}
+function renderQuestions() {
+  const p1 = R.profile_questions[0].options.find(o => o.key === cur.answers.P1);
+  let h = `<section class="sec"><h2>1. Classification</h2>`;
+  if (p1 && p1.not_ai) {
+    h += qHtml(R.profile_questions[0], true) + `<p class="concl"><b>Out of scope:</b> ${esc(cur.rationale.P1 || 'Not AI under MAS 1.3. Covered by standard technology risk controls.')}</p></section>`;
+  } else {
+    h += R.profile_questions.map(q => qHtml(q, true)).join('') + '</section>';
+    h += `<section class="sec"><h2>2. Risk scoring</h2>`;
+    if (!p1) h += `<p class="mute">Complete P1 to continue.</p>`;
+    else R.dimensions.forEach(d => {
+      h += `<div class="dim"><div class="dimh"><h3>${esc(d.name)}</h3><p>${esc(d.definition)}</p></div>`;
+      R.questions.filter(q => q.dimension === d.id).forEach(q => {
+        h += q.derived_from
+          ? `<div class="q"><div class="qh"><p class="ql">${q.id}. ${esc(q.text)}</p><span class="ref">${esc(q.ref)}</span></div><p class="derived"><span class="lv lv${p1.c1}" style="display:inline-flex;align-items:center;gap:6px;font-weight:700"><i style="width:8px;height:8px;display:inline-block"></i>${LV[p1.c1]}</span> <span class="mute">Set by P1: ${esc(p1.label)}</span></p></div>`
+          : qHtml(q, false);
+      });
+      h += `</div>`;
+    });
+    h += `</section>`;
+  }
+  $('#qs').innerHTML = h;
+}
+function renderLive() {
+  const ev = E.evaluateUseCase(cur, R), r = ev.result, d = ev.decision;
+  let s = '';
+  if (!r.complete) {
+    s = `<div class="tierbox"><div><small>Inherent risk tier</small><strong>–</strong></div></div><p class="small mute" style="margin:0">Open items: ${esc(r.missing.join(', '))}.</p>`;
+    $('#sbar').innerHTML = `<span>Tier: incomplete</span><span>${r.missing.length} open</span>`;
+  } else if (!r.is_ai) {
+    s = `<div class="tierbox"><div><small>Classification</small><strong>Not AI</strong></div></div><p class="small" style="margin:0">Outside the MAS Guidelines (1.3). No AI controls apply.</p>`;
+    $('#sbar').innerHTML = `<span>Not AI</span><span>Out of scope</span>`;
+  } else {
+    const dims = r.dimensions, seg = n => `<span class="seg">${[1, 2, 3].map(i => `<i class="${i <= n ? 'f' : ''}"></i>`).join('')}</span>`;
+    const rows = [['Impact', dims.impact], ['Complexity', dims.complexity], ['Reliance', dims.reliance], ['Likelihood', r.likelihood]];
+    s = `<div class="tierbox t-${TC[r.tier]}"><span class="sw"></span><div><small>Inherent risk tier</small><strong>${r.tier}</strong></div></div>
+      <div class="fig mini" id="mfig"><svg role="img" aria-label="Position on the heat map"></svg></div>
+      <table class="dims"><thead><tr><th>Dimension</th><th></th><th>Rating</th><th class="num">Score</th></tr></thead><tbody>${rows.map(([n, v]) => `<tr><td>${n}</td><td>${seg(v.level)}</td><td>${LV[v.level]}</td><td class="num">${n2(v.average)}</td></tr>`).join('')}</tbody></table>
+      ${dims.impact.override ? '<p class="small mute" style="margin:0">Severity override applied: I1 and I4 both High.</p>' : ''}
+      ${r.flags.length ? `<div class="flags"><small>Control triggers</small>${r.flags.map(f => `<span class="flag">${esc(R.flags[f])}</span>`).join('')}</div>` : ''}
+      <div class="dec ${DEC[d.key][0]}"><small>Launch readiness</small>${decChip(d)}<p>${esc(d.residual)}</p><div class="kv"><span>Controls met <b>${d.in_place} / ${d.required.length}</b></span><span>Blocking gaps <b>${d.blocking_gaps.length}</b></span></div></div>
+      ${r.drivers.length ? `<div class="drv"><h3>Key risk drivers</h3><ul>${r.drivers.map(x => `<li><b>${x.id}</b> ${esc(x.answer)}</li>`).join('')}</ul></div>` : ''}`;
+    $('#sbar').innerHTML = `<span>${tierChip(r.tier)}</span>${decChip(d)}`;
+  }
+  $('#side').innerHTML = s;
+  const mfig = $('#mfig');
+  if (mfig) {
+    const others = R.use_cases.filter(u => u.id !== cur.id).map(u => getCase(u.id));
+    if (store.NEW && cur.id !== 'NEW') others.push(getCase('NEW'));
+    mountMatrix(mfig, () => points(others.concat([cur]).map(c => ({c, ev: E.evaluateUseCase(c, R)}))), cur.id, true);
+  }
+  renderControls(r, d);
+  renderReport(r, d);
+}
+function renderControls(r, d) {
+  if (!r.complete || !r.is_ai) {
+    $('#ctlsub').textContent = r.complete ? 'No AI controls apply.' : 'Complete the risk scoring to see required controls.';
+    $('#ctlsum').innerHTML = '';
+    $('#ctl tbody').innerHTML = '';
+    return;
+  }
+  $('#ctlsub').textContent = R.method.tiers.find(t => t.name === r.tier).description;
+  $('#ctlsum').innerHTML = `<span>Required <b>${d.required.length}</b></span><span>Met <b>${d.in_place}</b></span><span>Open <b>${d.gaps.length}</b></span><span>Blocking <b>${d.blocking_gaps.length}</b></span>`;
+  $('#ctl tbody').innerHTML = d.required.map(c => {
+    const st = (cur.controls[c.id] || {}).status || 'missing', note = (cur.controls[c.id] || {}).note || '';
+    return `<tr><td data-l="ID"><span><b>${c.id}</b>${c.blocking ? '<br><span class="blk">Blocking</span>' : ''}</span></td>
+      <td data-l="Control"><span><b>${esc(c.title)}</b><span class="req">${esc(c.requirement)}</span><span class="rf">${esc(c.refs)}</span></span></td>
+      <td data-l="Status"><select id="s-${c.id}" data-st="${c.id}" aria-label="Status: ${esc(c.title)}">${R.method.statuses.map(o => `<option value="${o.key}" ${o.key === st ? 'selected' : ''}>${o.label}</option>`).join('')}</select></td>
+      <td data-l="Evidence or gap"><input type="text" id="n-${c.id}" data-note="${c.id}" value="${esc(note)}" aria-label="Evidence or gap: ${esc(c.title)}"></td></tr>`;
+  }).join('');
+}
+let reportMd = '';
+function mdToHtml(src) {
+  const lines = src.split('\n'), inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\\\|/g, '|');
+  const cells = r => r.replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => c.trim());
+  let h = '', i = 0, afterRule = false;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (l.startsWith('|')) {
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++]);
+      const head = cells(rows[0]), al = cells(rows[1]).map(a => a.endsWith(':') ? ' class="num"' : '');
+      h += `<div class="scroll"><table><thead><tr>${head.map((c, j) => `<th${al[j]}>${inline(c)}</th>`).join('')}</tr></thead><tbody>`
+        + rows.slice(2).map(r => `<tr>${cells(r).map((c, j) => `<td${al[j]}>${inline(c)}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>';
+      continue;
+    }
+    if (l.startsWith('- ')) {
+      h += '<ul>';
+      while (i < lines.length && lines[i].startsWith('- ')) h += `<li>${inline(lines[i++].slice(2))}</li>`;
+      h += '</ul>';
+      continue;
+    }
+    if (l.startsWith('# ')) h += `<h3>${inline(l.slice(2))}</h3>`;
+    else if (l.startsWith('## ')) h += `<h4>${inline(l.slice(3))}</h4>`;
+    else if (l === '---') { h += '<hr>'; afterRule = true; }
+    else if (l.trim()) h += `<p${afterRule ? ' class="foot"' : ''}>${inline(l)}</p>`;
+    i++;
+  }
+  return h;
+}
+function renderReport(r, d) {
+  const c = cur, L = [];
+  const today = new Date().toLocaleDateString('en-SG', {day: 'numeric', month: 'short', year: 'numeric'});
+  L.push(`# ${md(c.name)}`, '', '| Item | Detail |', '|---|---|',
+    `| Owner | ${md(c.owner) || 'n/a'} |`, `| Stage | ${md(c.lifecycle) || 'n/a'} |`, `| Users | ${md(c.users) || 'n/a'} |`, `| Assessed | ${today} |`, '');
+  if (c.description) L.push(c.description, '');
+  if (!r.complete) L.push(`Assessment incomplete. Open items: ${r.missing.join(', ')}.`);
+  else if (!r.is_ai) L.push('## Result', '', `Not AI. ${c.rationale.P1 || 'Out of scope under MAS 1.3.'}`);
+  else {
+    const dm = r.dimensions;
+    L.push('## Result', '', '| Dimension | Rating | Score |', '|---|---|---:|',
+      ...[['Impact', dm.impact], ['Complexity', dm.complexity], ['Reliance', dm.reliance], ['Likelihood', r.likelihood]].map(([n, v]) => `| ${n} | ${LV[v.level]} | ${n2(v.average)} |`),
+      `| **Inherent risk tier** | **${r.tier}** | |`, '',
+      `- Launch readiness: **${d.label}**. ${d.residual}`,
+      `- Controls met: ${d.in_place} / ${d.required.length}. Blocking gaps: ${d.blocking_gaps.length}.`);
+    if (r.flags.length) L.push(`- Control triggers: ${r.flags.map(f => R.flags[f]).join(', ')}.`);
+    if (dm.impact.override) L.push('- Severity override applied (I1 and I4 both High).');
+    L.push('', '## Risk scoring', '', '| Factor | Answer | Rating | Rationale |', '|---|---|---|---|');
+    R.questions.filter(q => !q.derived_from).forEach(q => {
+      const v = Number(c.answers[q.id]), o = q.options.find(o => o.value === v);
+      L.push(`| ${q.id} ${q.text} | ${o ? o.label : 'n/a'} | ${LV[v] || 'n/a'} | ${md(c.rationale[q.id])} |`);
+    });
+    L.push('', '## Open gaps', '');
+    if (!d.gaps.length) L.push('None.');
+    else {
+      L.push('| Control | Status | Blocking | Note |', '|---|---|---|---|');
+      d.gaps.forEach(g => { const x = c.controls[g.id] || {}; L.push(`| ${g.id} ${g.title} | ${statusLabel(x.status || 'missing')} | ${g.blocking ? 'Yes' : 'No'} | ${md(x.note)} |`); });
+    }
+  }
+  L.push('', '---', '', `${R.meta.name} v${R.meta.version}. Sources: ${R.meta.sources.map(s => s.title).join('; ')}.`, '', R.meta.disclaimer);
+  reportMd = L.join('\n');
+  $('#rep').innerHTML = mdToHtml(reportMd);
+}
+
+/* ---------- events ---------- */
+const refreshReport = () => { const r = E.assess(cur.answers, R); renderReport(r, E.decide(r, cur.controls, R)); };
+$('#qs').addEventListener('change', e => {
+  const t = e.target;
+  if (t.type !== 'radio') return;
+  const isProfile = /^P\d$/.test(t.name);
+  cur.answers[t.name] = isProfile ? t.value : Number(t.value);
+  putCase(cur);
+  if (isProfile) { const y = scrollY; renderQuestions(); scrollTo(0, y); }
+  renderLive();
+});
+$('#qs').addEventListener('input', e => {
+  const id = e.target.dataset.why;
+  if (!id) return;
+  cur.rationale[id] = e.target.value; putCase(cur); refreshReport();
+});
+$('#chead').addEventListener('input', e => {
+  const f = e.target.dataset.f;
+  if (!f) return;
+  cur[f] = e.target.value; putCase(cur); refreshReport();
+});
+$('#ctl').addEventListener('change', e => {
+  const id = e.target.dataset.st;
+  if (!id) return;
+  cur.controls[id] = Object.assign({}, cur.controls[id], {status: e.target.value});
+  putCase(cur); renderLive();
+  const el = document.getElementById('s-' + id); if (el) el.focus();
+});
+$('#ctl').addEventListener('input', e => {
+  const id = e.target.dataset.note;
+  if (!id) return;
+  cur.controls[id] = Object.assign({status: 'missing'}, cur.controls[id], {note: e.target.value});
+  putCase(cur); refreshReport();
+});
+$('#reset').addEventListener('click', () => { delete store[cur.id]; save(); showCase(cur.id); });
+$('#copy').addEventListener('click', () => {
+  const b = $('#copy'), txt = reportMd;
+  const done = m => { b.textContent = m; setTimeout(() => b.textContent = 'Copy as Markdown', 1800); };
+  const fallback = () => { getSelection().selectAllChildren($('#rep')); done('Text selected'); };
+  try { navigator.clipboard.writeText(txt).then(() => done('Copied'), fallback); } catch (err) { fallback(); }
+});
+try { if (window.top === window.self) $('#print').hidden = false; } catch (e) {}
+$('#print').addEventListener('click', () => { try { window.print(); } catch (e) {} });
+
+/* ---------- methodology footer ---------- */
+$('#msum').textContent = R.method.summary;
+$('#msteps').innerHTML = R.method.steps.map(s => { const i = s.indexOf(':'), rest = s.slice(i + 1).trim(); return `<li><b>${esc(s.slice(0, i))}.</b> ${esc(rest.charAt(0).toUpperCase() + rest.slice(1))}</li>`; }).join('');
+$('#mx').innerHTML = `<thead><tr><th>Impact / Likelihood</th><th>Low</th><th>Medium</th><th>High</th></tr></thead><tbody>`
+  + [3, 2, 1].map(i => `<tr><th>${LV[i]}</th>${[1, 2, 3].map(l => `<td>${tierChip(R.method.matrix[i][l])}</td>`).join('')}</tr>`).join('') + '</tbody>';
+$('#srcs').innerHTML = R.meta.sources.map(s => `<li><a href="${esc(s.url)}">${esc(s.title)}</a></li>`).join('');
+$('#disc').textContent = R.meta.disclaimer;
+$('#lib tbody').innerHTML = R.controls.map(c => `<tr><td data-l="ID">${c.id}</td><td data-l="Control"><span><b>${esc(c.title)}</b><span class="mute small" style="display:block">${esc(c.requirement)}</span></span></td><td data-l="Required from">${c.min_tier}</td><td data-l="Trigger">${c.when.map(w => esc(R.flags[w])).join(', ') || 'All'}</td><td data-l="Blocking from">${c.blocking_from || 'Never'}</td><td data-l="Source">${esc(c.refs)}</td></tr>`).join('');
+
+/* ---------- routing ---------- */
+function route() {
+  const m = location.hash.slice(1).toLowerCase().match(/^case-([a-z0-9]+)$/);
+  const id = m ? m[1].toUpperCase() : null;
+  if (id && (id === 'NEW' || R.use_cases.some(u => u.id === id))) { showCase(id); scrollTo(0, 0); return; }
+  $('#case').hidden = true; $('#pf').hidden = false;
+  renderPortfolio();
+}
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
