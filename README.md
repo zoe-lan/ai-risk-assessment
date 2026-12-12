@@ -8,7 +8,7 @@ A rules-driven assessment tool that operationalises the **MAS Guidelines on Arti
 
 **1-minute demo** (silent, with captions):
 
-<!-- Demo video: in the GitHub web editor, drag the MP4 file onto the blank line below this comment, then commit. -->
+https://github.com/user-attachments/assets/452b04c5-c15f-47ac-8c77-bef2cb775858
 
 
 ![At a glance: from the MAS requirement to a launch decision](docs/images/at-a-glance.png)
